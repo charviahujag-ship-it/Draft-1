@@ -1,0 +1,8 @@
+{
+  "name": "Charvi Ahuja — Visual Archive 2026",
+  "description": "Vanilla JS Portfolio of Charvi Ahuja. Typography, Branding, Packaging, UX/UI, and Motion.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ]
+}

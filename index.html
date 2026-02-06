@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Charvi Ahuja — Visual Archive</title>
+    <meta name="description" content="Portfolio of Charvi Ahuja. Typography, Branding, Packaging, UX/UI, and Motion.">
+    
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23121212'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-family='Arial, sans-serif' font-weight='bold' font-size='50' fill='%23FF3E00'>C</text></svg>">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:italic@0;1&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
+    
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Bricolage Grotesque', 'sans-serif'],
+              display: ['Instrument Serif', 'serif'],
+            },
+            colors: {
+              primary: '#FF3E00',
+              accent: '#D4E157',
+              paper: '#FBFBF9',
+              ink: '#121212',
+            },
+            transitionTimingFunction: {
+              'expo': 'cubic-bezier(0.19, 1, 0.22, 1)',
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body { cursor: none; }
+      .cursor-dot {
+        position: fixed;
+        width: 12px; height: 12px;
+        background: #FF3E00;
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        transition: transform 0.2s cubic-bezier(0.19, 1, 0.22, 1);
+        mix-blend-mode: normal;
+      }
+      .cursor-active .cursor-dot {
+        transform: scale(4);
+        background: #D4E157;
+        mix-blend-mode: difference;
+      }
+      
+      .grain {
+        position: fixed; inset: 0;
+        background-image: url("https://grainy-gradients.vercel.app/noise.svg");
+        opacity: 0.06; pointer-events: none; z-index: 50;
+      }
+
+      .offset-border { position: relative; }
+      .offset-border::after {
+        content: '';
+        position: absolute;
+        inset: 4px -4px -4px 4px;
+        border: 1px solid currentColor;
+        opacity: 0.2;
+        pointer-events: none;
+      }
+
+      .typo-hover {
+        transition: font-weight 0.6s cubic-bezier(0.19, 1, 0.22, 1), 
+                    letter-spacing 0.8s cubic-bezier(0.19, 1, 0.22, 1),
+                    opacity 0.6s ease;
+      }
+      .typo-hover:hover {
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        opacity: 1 !important;
+      }
+
+      .stamp {
+        position: fixed;
+        bottom: 40px; right: 40px;
+        width: 120px; height: 120px;
+        z-index: 40;
+        pointer-events: none;
+        mix-blend-mode: multiply;
+      }
+      .dark .stamp { mix-blend-mode: screen; }
+
+      ::selection { background: #FF3E00; color: #FBFBF9; }
+      ::-webkit-scrollbar { width: 4px; }
+      ::-webkit-scrollbar-track { background: #FBFBF9; }
+      ::-webkit-scrollbar-thumb { background: #FF3E00; }
+      .dark ::-webkit-scrollbar-track { background: #121212; }
+
+      .mobile-menu-overlay {
+        clip-path: circle(0% at 100% 0%);
+        transition: clip-path 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+      }
+      .mobile-menu-overlay.active {
+        clip-path: circle(150% at 100% 0%);
+      }
+      .hamburger-line {
+        transition: transform 0.4s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;
+      }
+      .menu-open .line-1 { transform: translateY(4px) rotate(45deg); }
+      .menu-open .line-2 { transform: translateY(-4px) rotate(-45deg); }
+
+      .project-card.hidden-filter { display: none; }
+    </style>
+<script type="importmap">
+{
+  "imports": {
+    "@google/genai": "https://esm.sh/@google/genai@^1.40.0",
+    "react": "https://esm.sh/react@^19.2.4",
+    "react/": "https://esm.sh/react@^19.2.4/"
+  }
+}
+</script>
+<link rel="stylesheet" href="/index.css">
+</head>
+<body class="bg-paper dark:bg-ink text-ink dark:text-paper transition-colors duration-1000 overflow-x-hidden">
+    <div class="grain"></div>
+    <div id="cursor" class="cursor-dot"></div>
+    
+    <div id="stamp" class="stamp flex items-center justify-center opacity-80">
+      <svg viewBox="0 0 100 100" class="w-full h-full fill-primary">
+        <path id="circlePath" d="M 50, 50 m -37, 0 a 37,37 0 1,1 74,0 a 37,37 0 1,1 -74,0" fill="transparent"/>
+        <text font-size="7" font-family="Bricolage Grotesque" font-weight="800" letter-spacing="4">
+          <textPath xlink:href="#circlePath">CHARVI AHUJA • 2026 ARCHIVE • SYSTEMS & MOTION •</textPath>
+        </text>
+      </svg>
+    </div>
+
+    <!-- Main Navigation Bar -->
+    <nav id="navbar" class="fixed top-0 left-0 w-full z-[80] flex justify-between items-center px-6 md:px-12 py-8 transition-all duration-1000">
+      <div class="flex items-center gap-4">
+        <a href="#hero" class="nav-anchor flex items-center gap-3 group hover-trigger">
+          <div class="w-8 h-8 bg-ink dark:bg-paper flex items-center justify-center transition-all duration-500 group-hover:bg-primary">
+            <span class="font-sans font-black text-xs text-paper dark:text-ink">CA</span>
+          </div>
+          <span class="font-sans font-extrabold text-xl tracking-tighter transition-all duration-500 hover:text-primary uppercase">Charvi Ahuja</span>
+        </a>
+        <div class="hidden lg:block w-8 h-[1px] bg-primary/30 ml-4"></div>
+        <span class="hidden lg:block text-[9px] font-bold tracking-[0.3em] uppercase opacity-40">Archive_26</span>
+      </div>
+      
+      <div class="flex items-center gap-6 md:gap-12">
+        <!-- Main Desktop Nav -->
+        <ul class="hidden md:flex items-center gap-10 text-[10px] font-black tracking-[0.3em] uppercase">
+          <li><a href="#about" class="nav-anchor hover-trigger hover:text-primary transition-all">About</a></li>
+          <li><a href="#work" class="nav-anchor hover-trigger hover:text-primary transition-all">Work</a></li>
+          <li><a href="#skills" class="nav-anchor hover-trigger hover:text-primary transition-all">Skills</a></li>
+          <li><a href="#connect" class="nav-anchor hover-trigger hover:text-primary transition-all">Connect</a></li>
+        </ul>
+
+        <div class="flex items-center gap-4">
+          <button id="dark-mode-toggle" class="relative group hover-trigger p-3 border border-ink/10 dark:border-paper/10 overflow-hidden flex items-center justify-center">
+            <span class="relative z-10 transition-colors group-hover:text-paper dark:group-hover:text-ink">
+              <svg id="moon-icon" class="hidden" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+              <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+            </span>
+            <div class="absolute inset-0 bg-primary translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-expo"></div>
+          </button>
+
+          <!-- Mobile Hamburger Icon -->
+          <button id="mobile-menu-btn" class="md:hidden flex flex-col items-center justify-center w-12 h-12 border border-ink/10 dark:border-paper/10 relative z-[100] hover-trigger">
+            <div class="w-6 h-[2px] bg-current mb-2 hamburger-line line-1"></div>
+            <div class="w-6 h-[2px] bg-current hamburger-line line-2"></div>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Navigation Overlay -->
+    <div id="mobile-menu" class="mobile-menu-overlay fixed inset-0 z-[90] bg-paper dark:bg-ink flex flex-col justify-center px-8 md:hidden">
+      <div class="grain"></div>
+      <div class="mb-12"><span class="text-[10px] font-black tracking-[0.5em] uppercase opacity-40">Navigation_Menu</span></div>
+      <ul class="space-y-4">
+        <li><a href="#about" class="mobile-nav-link block text-[15vw] font-sans font-extrabold tracking-tighter uppercase leading-none hover:text-primary transition-colors">About</a></li>
+        <li><a href="#work" class="mobile-nav-link block text-[15vw] font-sans font-extrabold tracking-tighter uppercase leading-none hover:text-primary transition-colors">Work</a></li>
+        <li><a href="#skills" class="mobile-nav-link block text-[15vw] font-sans font-extrabold tracking-tighter uppercase leading-none hover:text-primary transition-colors">Skills</a></li>
+        <li><a href="#connect" class="mobile-nav-link block text-[15vw] font-sans font-extrabold tracking-tighter uppercase leading-none hover:text-primary transition-colors">Connect</a></li>
+      </ul>
+      <div class="mt-24 pt-12 border-t border-ink/10 dark:border-paper/10">
+        <a href="mailto:charvi.ahujag@gmail.com" class="text-xs font-black tracking-widest uppercase opacity-40 hover:opacity-100 transition-opacity">charvi.ahujag@gmail.com</a>
+      </div>
+    </div>
+
+    <main id="main-content">
+      <!-- Hero Section -->
+      <section id="hero" class="min-h-screen flex flex-col justify-center px-6 md:px-12 lg:px-24 pt-48 pb-24">
+        <div class="max-w-[1600px] w-full grid grid-cols-12 relative">
+          <div class="col-span-12 mb-12"><span class="text-[10px] font-black tracking-[0.5em] uppercase opacity-40">Charvi Ahuja — Portfolio / Archive</span></div>
+          <div class="col-span-12 flex flex-col uppercase font-sans font-extrabold select-none">
+            <div class="flex items-baseline py-[8vw] -mt-[8vw]">
+              <span class="text-[11vw] md:text-[13vw] leading-[0.9] tracking-tighter typo-hover">Precision</span>
+              <span class="hidden lg:block ml-auto text-[9px] font-mono opacity-20 tracking-widest text-right max-w-[220px] normal-case font-bold">Systems designed with surgical intent.</span>
+            </div>
+            <div class="flex items-baseline justify-start lg:justify-center -mt-[6vw]">
+              <span class="font-display italic font-light text-primary lowercase tracking-tight text-[10vw] pr-8 typo-hover">meets</span>
+              <div class="flex-1 h-[1px] bg-ink/10 dark:bg-paper/10 hidden md:block"></div>
+            </div>
+            <div class="flex justify-end -mt-[10vw]">
+              <span class="text-[18vw] md:text-[17vw] text-accent leading-[0.9] tracking-tighter typo-hover hover:text-primary">Play.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- About Section -->
+      <section id="about" class="py-64 px-6 md:px-12 lg:px-24 scroll-mt-32">
+        <div class="max-w-[1600px] mx-auto grid lg:grid-cols-12 gap-24 items-start">
+          <div class="lg:col-span-5">
+            <h2 class="text-[12px] font-black tracking-[1em] uppercase text-primary mb-12">About_Mind</h2>
+            <div class="text-7xl md:text-8xl font-sans font-extrabold tracking-tighter leading-[0.8] uppercase mb-12">Logic<br/><span class="text-accent italic font-display">meets</span><br/>Motion.</div>
+          </div>
+          <div class="lg:col-span-7 space-y-12">
+            <p class="text-2xl font-bold opacity-60 leading-tight uppercase tracking-tight">
+              Charvi Ahuja is a multidisciplinary designer distilling complex narratives into <span class="text-primary italic font-display">vibrant</span> visual systems. Specializing in Typography, Branding, Packaging, and Motion.
+            </p>
+            <div class="grid grid-cols-2 gap-12 pt-12 border-t border-ink/10 dark:border-paper/10">
+              <div class="space-y-4">
+                <span class="text-[9px] font-black tracking-widest uppercase opacity-30">Disciplines</span>
+                <p class="text-sm font-bold uppercase leading-relaxed">Typography / Branding / Packaging / UX UI / Motion Design</p>
+              </div>
+              <div class="space-y-4">
+                <span class="text-[9px] font-black tracking-widest uppercase opacity-30">Location</span>
+                <p class="text-sm font-bold uppercase leading-relaxed">Global / remote_coords_28.6139_N</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Work Section -->
+      <section id="work" class="py-64 px-6 md:px-12 lg:px-24 scroll-mt-32">
+        <div class="max-w-[1600px] mx-auto">
+          <div class="mb-24 flex flex-col md:flex-row md:items-end justify-between gap-12">
+            <h2 class="text-[12px] font-black tracking-[0.8em] uppercase text-primary">Selected_Works</h2>
+            
+            <!-- Selected Work Filter Nav -->
+            <div id="filter-nav" class="flex flex-wrap gap-4 font-black text-[9px] tracking-widest uppercase">
+              <button class="filter-btn active px-4 py-2 border-2 border-primary bg-primary text-paper" data-filter="All">All</button>
+              <button class="filter-btn px-4 py-2 border-2 border-ink/10 dark:border-paper/10 opacity-40 hover:opacity-100 transition-all" data-filter="Typography">Typography</button>
+              <button class="filter-btn px-4 py-2 border-2 border-ink/10 dark:border-paper/10 opacity-40 hover:opacity-100 transition-all" data-filter="Branding">Branding</button>
+              <button class="filter-btn px-4 py-2 border-2 border-ink/10 dark:border-paper/10 opacity-40 hover:opacity-100 transition-all" data-filter="Motion">Motion</button>
+              <button class="filter-btn px-4 py-2 border-2 border-ink/10 dark:border-paper/10 opacity-40 hover:opacity-100 transition-all" data-filter="Packaging">Packaging</button>
+              <button class="filter-btn px-4 py-2 border-2 border-ink/10 dark:border-paper/10 opacity-40 hover:opacity-100 transition-all" data-filter="UX/UI">UX/UI</button>
+            </div>
+          </div>
+
+          <!-- Project Grid -->
+          <div id="project-grid" class="grid gap-[20vh]">
+            <!-- Project 01 -->
+            <div class="project-card group grid lg:grid-cols-12 gap-12 items-center cursor-none" data-category="Typography" data-id="loom-study">
+              <div class="lg:col-span-8">
+                <div class="relative offset-border overflow-hidden aspect-[16/9] bg-ink/5 dark:bg-paper/5">
+                  <img src="https://images.unsplash.com/photo-1558655146-d09347e92766?auto=format&fit=crop&q=80&w=1200" alt="The Loom Study" class="w-full h-full object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105">
+                  <span class="absolute -top-10 -left-10 text-[6vw] font-sans font-black text-primary/10 select-none group-hover:text-primary transition-colors">01</span>
+                </div>
+              </div>
+              <div class="lg:col-span-4 space-y-8">
+                <div>
+                  <div class="text-[10px] font-black tracking-[0.3em] uppercase text-primary mb-2">Typography</div>
+                  <h3 class="text-6xl font-sans font-extrabold tracking-tighter uppercase leading-none group-hover:text-primary transition-colors">The Loom Study</h3>
+                </div>
+                <p class="text-lg font-medium opacity-60 leading-snug">A rhythmic exploration of hand-loom geometry translated into a generative identity system.</p>
+                <button class="view-case flex items-center gap-4 text-[10px] font-black tracking-widest uppercase border-b-2 border-accent pb-2 group-hover:border-primary transition-all inline-block">
+                  View Case Study <span class="text-primary">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Project 02 -->
+            <div class="project-card group grid lg:grid-cols-12 gap-12 items-center cursor-none" data-category="Motion" data-id="void-identity">
+              <div class="lg:col-span-8 lg:order-last">
+                <div class="relative offset-border overflow-hidden aspect-[16/9] bg-ink/5 dark:bg-paper/5">
+                  <img src="https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&q=80&w=1200" alt="Void Identity" class="w-full h-full object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105">
+                  <span class="absolute -top-10 -left-10 text-[6vw] font-sans font-black text-primary/10 select-none group-hover:text-primary transition-colors">02</span>
+                </div>
+              </div>
+              <div class="lg:col-span-4 space-y-8">
+                <div>
+                  <div class="text-[10px] font-black tracking-[0.3em] uppercase text-primary mb-2">Motion</div>
+                  <h3 class="text-6xl font-sans font-extrabold tracking-tighter uppercase leading-none group-hover:text-primary transition-colors">Void Identity</h3>
+                </div>
+                <p class="text-lg font-medium opacity-60 leading-snug">Visualizing silence through subtractive design and weightless motion principles.</p>
+                <button class="view-case flex items-center gap-4 text-[10px] font-black tracking-widest uppercase border-b-2 border-accent pb-2 group-hover:border-primary transition-all inline-block">
+                  View Case Study <span class="text-primary">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Project 03 -->
+            <div class="project-card group grid lg:grid-cols-12 gap-12 items-center cursor-none" data-category="UX/UI" data-id="system-24">
+              <div class="lg:col-span-8">
+                <div class="relative offset-border overflow-hidden aspect-[16/9] bg-ink/5 dark:bg-paper/5">
+                  <img src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&q=80&w=1200" alt="System 24" class="w-full h-full object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105">
+                  <span class="absolute -top-10 -left-10 text-[6vw] font-sans font-black text-primary/10 select-none group-hover:text-primary transition-colors">03</span>
+                </div>
+              </div>
+              <div class="lg:col-span-4 space-y-8">
+                <div>
+                  <div class="text-[10px] font-black tracking-[0.3em] uppercase text-primary mb-2">UX/UI</div>
+                  <h3 class="text-6xl font-sans font-extrabold tracking-tighter uppercase leading-none group-hover:text-primary transition-colors">System 24</h3>
+                </div>
+                <p class="text-lg font-medium opacity-60 leading-snug">High-precision interface designed for complex creative workflows and technical mastery.</p>
+                <button class="view-case flex items-center gap-4 text-[10px] font-black tracking-widest uppercase border-b-2 border-accent pb-2 group-hover:border-primary transition-all inline-block">
+                  View Case Study <span class="text-primary">→</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Project 04 -->
+            <div class="project-card group grid lg:grid-cols-12 gap-12 items-center cursor-none" data-category="Packaging" data-id="eco-pack">
+              <div class="lg:col-span-8 lg:order-last">
+                <div class="relative offset-border overflow-hidden aspect-[16/9] bg-ink/5 dark:bg-paper/5">
+                  <img src="https://images.unsplash.com/photo-1607344645866-009c320b63e0?auto=format&fit=crop&q=80&w=1200" alt="Eco Pack" class="w-full h-full object-cover grayscale transition-all duration-1000 group-hover:grayscale-0 group-hover:scale-105">
+                  <span class="absolute -top-10 -left-10 text-[6vw] font-sans font-black text-primary/10 select-none group-hover:text-primary transition-colors">04</span>
+                </div>
+              </div>
+              <div class="lg:col-span-4 space-y-8">
+                <div>
+                  <div class="text-[10px] font-black tracking-[0.3em] uppercase text-primary mb-2">Packaging</div>
+                  <h3 class="text-6xl font-sans font-extrabold tracking-tighter uppercase leading-none group-hover:text-primary transition-colors">Eco Pack</h3>
+                </div>
+                <p class="text-lg font-medium opacity-60 leading-snug">Sustainable packaging architecture using modular bio-composites.</p>
+                <button class="view-case flex items-center gap-4 text-[10px] font-black tracking-widest uppercase border-b-2 border-accent pb-2 group-hover:border-primary transition-all inline-block">
+                  View Case Study <span class="text-primary">→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Skills Section -->
+      <section id="skills" class="py-64 px-6 md:px-12 lg:px-24 bg-accent text-ink scroll-mt-32">
+        <div class="max-w-[1600px] mx-auto grid lg:grid-cols-12 gap-24">
+          <div class="lg:col-span-4">
+            <h2 class="text-[12px] font-black tracking-[0.5em] uppercase opacity-40">Core_Registry</h2>
+            <div class="font-sans font-extrabold text-7xl md:text-8xl leading-[0.85] tracking-tighter uppercase">The<br/>Skill<br/><span class="text-primary">Set.</span></div>
+          </div>
+          <div class="lg:col-span-8 border-t-4 border-ink">
+            <div class="skill-item py-12 border-b-2 border-ink/10 hover:border-ink transition-all flex justify-between items-center group cursor-none">
+              <span class="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase group-hover:text-primary transition-all">Typography</span>
+              <span class="text-[10px] font-black opacity-40 uppercase">Kerning / Spatial Logic</span>
+            </div>
+            <div class="skill-item py-12 border-b-2 border-ink/10 hover:border-ink transition-all flex justify-between items-center group cursor-none">
+              <span class="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase group-hover:text-primary transition-all">Branding</span>
+              <span class="text-[10px] font-black opacity-40 uppercase">Visual Ecosystems</span>
+            </div>
+            <div class="skill-item py-12 border-b-2 border-ink/10 hover:border-ink transition-all flex justify-between items-center group cursor-none">
+              <span class="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase group-hover:text-primary transition-all">Packaging</span>
+              <span class="text-[10px] font-black opacity-40 uppercase">Product Architecture</span>
+            </div>
+            <div class="skill-item py-12 border-b-2 border-ink/10 hover:border-ink transition-all flex justify-between items-center group cursor-none">
+              <span class="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase group-hover:text-primary transition-all">UX / UI</span>
+              <span class="text-[10px] font-black opacity-40 uppercase">Interface Systems</span>
+            </div>
+            <div class="skill-item py-12 border-b-2 border-ink/10 hover:border-ink transition-all flex justify-between items-center group cursor-none">
+              <span class="text-4xl md:text-6xl font-extrabold tracking-tighter uppercase group-hover:text-primary transition-all">Motion Design</span>
+              <span class="text-[10px] font-black opacity-40 uppercase">Frame Interpolation</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Connect Section -->
+      <section id="connect" class="py-64 px-6 md:px-12 lg:px-24 scroll-mt-32">
+        <div class="max-w-[1600px] mx-auto grid lg:grid-cols-12 gap-24">
+          <div class="lg:col-span-5 flex flex-col justify-between">
+            <div>
+              <h2 class="text-[12px] font-black tracking-[1em] uppercase text-primary mb-12">Connect</h2>
+              <div class="text-8xl font-sans font-extrabold tracking-tighter leading-[0.8] uppercase mb-16">Hire<br/><span class="text-accent">the</span><br/>Mind.</div>
+              <a href="mailto:charvi.ahujag@gmail.com" class="text-3xl font-extrabold hover:text-primary transition-all block mb-8">charvi.ahujag@gmail.com</a>
+              <div class="flex gap-12 font-black text-[10px] tracking-widest uppercase opacity-40">
+                <a href="#" class="hover:text-primary transition-colors underline underline-offset-4">Instagram</a>
+                <a href="#" class="hover:text-primary transition-colors underline underline-offset-4">LinkedIn</a>
+                <a href="#" class="hover:text-primary transition-colors underline underline-offset-4">Behance</a>
+              </div>
+            </div>
+          </div>
+          <div class="lg:col-span-7 bg-paper dark:bg-ink p-8 md:p-16 border border-ink/5 dark:border-paper/5 offset-border">
+            <form id="contact-form" class="space-y-12">
+              <input required type="text" placeholder="Your Name" class="w-full bg-transparent border-b-2 border-ink/20 py-4 outline-none focus:border-primary font-sans font-bold text-3xl tracking-tighter transition-all">
+              <input required type="email" placeholder="Your Email" class="w-full bg-transparent border-b-2 border-ink/20 py-4 outline-none focus:border-primary font-sans font-bold text-3xl tracking-tighter transition-all">
+              <textarea required rows="1" placeholder="Message" class="w-full bg-transparent border-b-2 border-ink/20 py-4 outline-none focus:border-primary font-sans font-bold text-3xl tracking-tighter resize-none transition-all"></textarea>
+              <button type="submit" class="h-24 w-24 rounded-full bg-primary text-paper font-black text-xl hover:scale-110 transition-all duration-700">↑</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-24 px-6 md:px-12 bg-primary text-paper">
+      <div class="max-w-[1600px] mx-auto flex flex-col md:flex-row justify-between items-center text-[10px] font-black tracking-[0.5em] uppercase gap-12">
+        <div class="flex items-center gap-6"><div class="w-12 h-12 border-2 border-paper flex items-center justify-center font-black">CA</div><span>© 2026 Archive</span></div>
+        <button id="back-to-top" class="hover:text-accent transition-colors">Back to top ↑</button>
+      </div>
+    </footer>
+
+    <!-- Case Study Overlay -->
+    <div id="project-overlay" class="fixed inset-0 z-[100] bg-paper dark:bg-ink hidden overflow-y-auto">
+      <div class="pt-32 pb-64 px-6 md:px-12 lg:px-24 max-w-[1600px] mx-auto">
+        <button id="close-overlay" class="mb-24 flex items-center gap-4 text-[10px] font-black tracking-widest uppercase hover:text-primary transition-all">
+          <span class="w-8 h-8 rounded-full border border-primary/20 flex items-center justify-center group-hover:bg-primary group-hover:text-paper transition-all duration-500">←</span> Back to Archive
+        </button>
+        <div id="overlay-content"></div>
+      </div>
+    </div>
+
+    <!-- Script Entry -->
+    <script type="module" src="index.tsx"></script>
+    <script>
+      // Global Native Interactions
+      const cursor = document.getElementById('cursor');
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        if (e.target.closest('a, button, .hover-trigger, .skill-item, .project-card')) {
+          document.body.classList.add('cursor-active');
+        }
+      });
+      document.addEventListener('mouseout', (e) => {
+        if (e.target.closest('a, button, .hover-trigger, .skill-item, .project-card')) {
+          document.body.classList.remove('cursor-active');
+        }
+      });
+
+      window.addEventListener('scroll', () => {
+        const nav = document.getElementById('navbar');
+        const stamp = document.getElementById('stamp');
+        if (window.scrollY > 40) {
+          nav.classList.add('py-4', 'bg-paper/95', 'dark:bg-ink/95', 'border-b', 'border-primary/20', 'backdrop-blur-sm');
+          nav.classList.remove('py-8');
+        } else {
+          nav.classList.remove('py-4', 'bg-paper/95', 'dark:bg-ink/95', 'border-b', 'border-primary/20', 'backdrop-blur-sm');
+          nav.classList.add('py-8');
+        }
+        stamp.style.transform = `rotate(${window.scrollY / 6}deg)`;
+      });
+    </script>
+<script type="module" src="/index.tsx"></script>
+</body>
+</html>
